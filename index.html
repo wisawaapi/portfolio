@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Momentum Income Engine</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#020817;color:#e2e8f0;font-family:"Space Grotesk",system-ui,sans-serif;font-size:14px;-webkit-text-size-adjust:100%}
+input,select,textarea,button{font-family:inherit;font-size:inherit}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:#0f172a}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:2px}
+.mono{font-family:"JetBrains Mono",monospace}
+#app{max-width:900px;margin:0 auto;padding:14px 12px 40px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:14px}
+.space-y>*+*{margin-top:10px}
+.inp{background:#0a1020;border:1px solid #1e293b;border-radius:7px;color:#e2e8f0;padding:7px 10px;outline:none;transition:border .15s;width:100%}
+.inp:focus{border-color:#3B82F6}
+textarea.inp{resize:vertical;font-family:"JetBrains Mono",monospace;font-size:12px}
+.btn{border:none;border-radius:8px;cursor:pointer;font-weight:500;transition:opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn:hover{opacity:.85}.btn:active{opacity:.7}
+.btn-blue{background:#1e3a5f;border:1px solid #3B82F6;color:#3B82F6;padding:9px 18px}
+.btn-green{background:#064e3b;border:1px solid #10B981;color:#10B981;padding:8px 16px}
+.btn-ghost{background:transparent;border:1px solid #334155;color:#64748b;padding:5px 11px;border-radius:20px;font-size:11px}
+.btn-tiny{background:#1e293b;border:1px solid #334155;color:#64748b;padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer}
+.btn-purple{background:#4c1d95;border:1px solid #8B5CF6;color:#8B5CF6;padding:9px 16px}
+.pill-p{background:transparent;border:1px solid #6d28d9;color:#8B5CF6;padding:5px 10px;border-radius:20px;font-size:11px;cursor:pointer}
+.pill-g{border:1px solid #065f46;color:#10B981;padding:5px 10px;border-radius:20px;font-size:11px;background:#10B98112;cursor:pointer}
+#tab-bar{display:flex;gap:3px;background:#0f172a;border-radius:10px;padding:3px;margin-bottom:14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#tab-bar button{flex:1;min-width:52px;padding:6px 3px;border-radius:7px;border:none;cursor:pointer;font-size:11px;font-weight:500;white-space:nowrap;transition:all .15s;background:transparent;color:#475569}
+#tab-bar button.active{background:#1e293b;color:#3B82F6}
+.bar-track{height:5px;background:#1e293b;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.bar-sm{height:3px;background:#1e293b;border-radius:2px;overflow:hidden;margin-top:4px}
+.bar-sm-f{height:100%;border-radius:2px}
+.section-title{font-size:11px;color:#475569;margin-bottom:10px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.fade-in{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.banner{padding:8px 14px;border-radius:8px;font-size:11px;text-align:center;margin-bottom:10px;display:none;font-family:"JetBrains Mono",monospace}
+.banner.ok{background:#0d2e1a;border:1px solid #10B98140;color:#10B981}
+.banner.info{background:#0f172a;border:1px solid #33415580;color:#94a3b8}
+.banner.err{background:#2d0e0e;border:1px solid #EF444440;color:#EF4444}
+.banner.warn{background:#2d1f00;border:1px solid #F59E0B40;color:#F59E0B}
+.dot{width:5px;height:5px;border-radius:50%;background:#8B5CF6;animation:blink 1.2s infinite;display:inline-block}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.ai-reply{background:#0a1020;border-left:3px solid #8B5CF6;border-radius:8px;padding:12px;margin-bottom:8px}
+.ai-reply-label{font-size:8px;color:#8B5CF6;letter-spacing:2px;margin-bottom:5px;font-family:"JetBrains Mono",monospace}
+.ai-reply-text{font-size:12px;color:#94a3b8;line-height:1.8;white-space:pre-wrap}
+.seg-bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#0a1020}
+.seg-pc{display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#000;font-family:monospace}
+.grid-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid-etf{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.grid-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+/* setup modal */
+.modal-bg{position:fixed;inset:0;background:#00000095;display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.modal{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto}
+.step-box{background:#0a1020;border-radius:8px;padding:12px;margin-bottom:12px;font-size:11px;color:#64748b;line-height:1.9}
+.step-box code{background:#1e293b;color:#10B981;padding:1px 5px;border-radius:3px;font-family:"JetBrains Mono",monospace}
+.step-num{display:inline-block;background:#3B82F620;color:#3B82F6;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;font-size:10px;font-weight:700;margin-right:4px}
+@media(max-width:640px){
+  .grid-kpi{grid-template-columns:1fr 1fr}
+  .grid-etf{grid-template-columns:1fr 1fr}
+  .grid6{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:400px){
+  .grid6{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="banner" class="banner"></div>
+
+  <!-- Setup Modal -->
+  <div id="setup-modal" class="modal-bg" style="display:none">
+    <div class="modal">
+      <div class="mono" style="font-size:9px;letter-spacing:4px;color:#475569;margin-bottom:4px">AUTO CLOUD SYNC</div>
+      <h2 style="font-size:18px;font-weight:700;color:#f8fafc;margin-bottom:6px">ตั้งค่า Google Sheets Sync</h2>
+      <p style="font-size:12px;color:#64748b;margin-bottom:14px">ทำครั้งเดียว — หลังจากนี้บันทึกแล้ว sync ทุก device อัตโนมัติ</p>
+
+      <div class="step-box">
+        <strong style="color:#94a3b8">ขั้นที่ 1 — สร้าง Google Sheet</strong><br/>
+        <span class="step-num">1</span>เปิด <span style="color:#3B82F6">sheets.new</span> (สร้าง sheet ใหม่)<br/>
+        <span class="step-num">2</span>ตั้งชื่อ sheet ว่า <code>Portfolio Sync</code> (หรืออะไรก็ได้)
+      </div>
+
+      <div class="step-box">
+        <strong style="color:#94a3b8">ขั้นที่ 2 — เปิด Apps Script</strong><br/>
+        <span class="step-num">1</span>ใน Google Sheet กดเมนู <strong style="color:#94a3b8">Extensions</strong><br/>
+        <span class="step-num">2</span>เลือก <strong style="color:#94a3b8">Apps Script</strong><br/>
+        <span class="step-num">3</span>ลบโค้ดเดิมทิ้งหมด แล้ว <strong style="color:#94a3b8">วางโค้ดด้านล่างนี้</strong>
+      </div>
+
+      <!-- Script to copy -->
+      <div style="background:#060d1f;border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:12px;position:relative">
+        <div style="font-size:10px;color:#475569;margin-bottom:6px">📋 โค้ดสำหรับ Apps Script (คลิก Copy)</div>
+        <pre id="script-code" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#10B981;line-height:1.6;white-space:pre-wrap;overflow-x:auto">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var data = sheet.getRange('A1').getValue();
+  var output = ContentService.createTextOutput(data || '{}');
+  output.setMimeType(ContentService.MimeType.JSON);
+  return output;
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var data = e.postData ? e.postData.contents : '{}';
+  sheet.getRange('A1').setValue(data);
+  var output = ContentService.createTextOutput(JSON.stringify({status:'ok'}));
+  output.setMimeType(ContentService.MimeType.JSON);
+  return output;
+}</pre>
+        <button onclick="copyScript()" class="btn btn-ghost" style="margin-top:8px;width:100%;border-radius:7px;padding:7px">📋 Copy โค้ด</button>
+      </div>
+
+      <div class="step-box">
+        <strong style="color:#94a3b8">ขั้นที่ 3 — Deploy เป็น Web App</strong><br/>
+        <span class="step-num">1</span>กด <strong style="color:#94a3b8">Deploy</strong> → <strong style="color:#94a3b8">New deployment</strong><br/>
+        <span class="step-num">2</span>กดไอคอน ⚙️ แล้วเลือก <strong style="color:#94a3b8">Web app</strong><br/>
+        <span class="step-num">3</span>ช่อง <em>Execute as</em>: เลือก <code>Me</code><br/>
+        <span class="step-num">4</span>ช่อง <em>Who has access</em>: เลือก <code>Anyone</code><br/>
+        <span class="step-num">5</span>กด <strong style="color:#94a3b8">Deploy</strong> → กด <strong style="color:#94a3b8">Authorize access</strong> → เลือก Google account<br/>
+        <span class="step-num">6</span>Copy <strong style="color:#F59E0B">Web app URL</strong> ที่ได้มา (ขึ้นต้นด้วย <code>https://script.google...</code>)
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div style="font-size:11px;color:#475569;margin-bottom:5px">วาง Web App URL ที่ได้จาก Google Apps Script</div>
+        <input id="setup-url" type="url" placeholder="https://script.google.com/macros/s/..." class="inp mono" style="font-size:12px"/>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div style="font-size:11px;color:#475569;margin-bottom:5px">Anthropic API Key (สำหรับ AI) — ไม่บังคับ</div>
+        <input id="setup-anth" type="password" placeholder="sk-ant-api03-..." class="inp mono" style="font-size:12px"/>
+        <div style="font-size:10px;color:#334155;margin-top:4px">รับฟรีที่ console.anthropic.com → API Keys</div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button onclick="saveSetup()" class="btn btn-blue" style="flex:1;font-size:13px">✓ บันทึก &amp; เชื่อมต่อ</button>
+        <button onclick="skipSetup()" class="btn btn-ghost">ข้ามก่อน</button>
+      </div>
+      <p style="font-size:10px;color:#334155;margin-top:10px;text-align:center">ถ้าข้าม จะใช้ localStorage (ข้อมูลอาจหายเมื่อล้าง cache)</p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div style="border-bottom:1px solid #1e293b;padding-bottom:14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+    <div>
+      <div class="mono" style="font-size:9px;letter-spacing:4px;color:#475569;margin-bottom:4px">PORTFOLIO TRACKER</div>
+      <h1 style="font-size:20px;font-weight:700;color:#f8fafc;letter-spacing:-.5px">Momentum Income Engine</h1>
+      <div id="header-sub" class="mono" style="font-size:10px;color:#475569;margin-top:3px"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+      <div>
+        <div style="font-size:10px;color:#475569;margin-bottom:3px">ออมต่อเดือน (฿)</div>
+        <input id="monthly-input" type="number" value="15000" class="inp mono" style="width:110px;font-size:14px;color:#3B82F6"/>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <div id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#334155" title="สถานะ sync"></div>
+        <button onclick="manualSync()" class="btn btn-ghost" style="font-size:10px;padding:4px 10px">🔄 ซิงค์</button>
+        <button onclick="showSetup()" class="btn btn-ghost" style="font-size:10px;padding:4px 10px">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div id="kpi-strip" class="grid-kpi" style="margin-bottom:14px"></div>
+
+  <!-- Progress -->
+  <div style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:#475569;margin-bottom:5px">
+      <span>ความคืบหน้าสู่เป้าหมาย ฿4.5M</span>
+      <span id="prog-pct" class="mono" style="color:#3B82F6">0.00%</span>
+    </div>
+    <div class="bar-track"><div id="prog-bar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#3B82F6,#8B5CF6)"></div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div id="tab-bar"></div>
+  <div id="panel" class="fade-in"></div>
+</div>
+
+<script>
+// ═══════════════ DATA ═══════════════
+const PORT=[
+  {ticker:"QQQI",pct:30,yield:14.0,ret:14,color:"#3B82F6",role:"Income หลัก",   freq:"รายเดือน",  exp:0.68},
+  {ticker:"ISPY",pct:20,yield:8.68,ret:11,color:"#8B5CF6",role:"Covered Call",  freq:"รายเดือน",  exp:0.56},
+  {ticker:"SCHD",pct:15,yield:3.5, ret:11,color:"#10B981",role:"รากฐาน",        freq:"รายไตรมาส", exp:0.06},
+  {ticker:"SPMO",pct:15,yield:0.88,ret:14,color:"#F59E0B",role:"Momentum",      freq:"รายไตรมาส", exp:0.13},
+  {ticker:"SMH", pct:10,yield:0.48,ret:22,color:"#EF4444",role:"Semiconductor", freq:"รายปี",     exp:0.35},
+  {ticker:"AVUV",pct:10,yield:1.5, ret:18,color:"#06B6D4",role:"Small Cap Value",freq:"รายไตรมาส",exp:0.25},
+];
+const LIVE ={QQQI:53.93,ISPY:46.35,SCHD:31.20,SPMO:126.85,SMH:499.40,AVUV:119.33};
+const RET1Y={QQQI:31.52,ISPY:20.12,SCHD:11.38,SPMO:41.76, SMH:155.40,AVUV:46.89};
+const THB=34,T_THB=15000,T_PORT=(T_THB*12)/0.04;
+const B_RET  =PORT.reduce((s,e)=>s+(e.pct/100)*e.ret,  0);
+const B_YIELD=PORT.reduce((s,e)=>s+(e.pct/100)*e.yield,0);
+const MO=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const TABS  =["overview","cumulative","actual","projection","dividend","ai","log"];
+const TLABEL=["ภาพรวม","สะสม","รายเดือน","การเติบโต","Dividend","🤖 AI","บันทึก"];
+
+// ═══════════════ STATE ═══════════════
+let monthly=15000,log=[],tab="overview",selKey="",cumAsset="ALL";
+let addM=new Date().getMonth(),addY=new Date().getFullYear(),addAmt={};
+let aiHistory=[],aiLoading=false;
+let _ch={};
+let CFG={sheetUrl:"",anthropicKey:""};
+const CFG_KEY="mie_cfg_v2";
+const LOG_KEY="mie_log_v3";
+const MO_KEY ="mie_mo_v3";
+
+// ═══════════════ LOCAL STORAGE ═══════════════
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(_){}}
+function lsGet(k){try{return localStorage.getItem(k);}catch(_){return null;}}
+function saveLocal(){lsSet(LOG_KEY,JSON.stringify(log));lsSet(MO_KEY,String(monthly));}
+function loadLocal(){
+  try{const r=lsGet(LOG_KEY);if(r){const p=JSON.parse(r);if(Array.isArray(p))log=p;}}catch(_){}
+  try{const m=lsGet(MO_KEY);if(m&&!isNaN(+m))monthly=+m;}catch(_){}
+}
+function loadCfg(){try{const c=lsGet(CFG_KEY);if(c)CFG=JSON.parse(c);}catch(_){}}
+function saveCfg(){lsSet(CFG_KEY,JSON.stringify(CFG));}
+
+// ═══════════════ GOOGLE SHEETS CLOUD ═══════════════
+function hasCloud(){return !!(CFG.sheetUrl&&CFG.sheetUrl.includes("script.google"));}
+
+function setSyncDot(c){
+  const d=document.getElementById("sync-dot");
+  if(!d)return;
+  d.style.background={green:"#10B981",red:"#EF4444",amber:"#F59E0B",gray:"#334155"}[c]||"#334155";
+}
+
+async function cloudPush(){
+  if(!hasCloud())return false;
+  const payload=JSON.stringify({log,monthly,updatedAt:new Date().toISOString()});
+  try{
+    // use no-cors because Apps Script CORS; data still saves
+    await fetch(CFG.sheetUrl,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain"},
+      body:payload
+    });
+    setSyncDot("green");
+    saveLocal(); // also save local backup
+    return true;
+  }catch(e){
+    console.warn("cloudPush error",e);
+    setSyncDot("red");
+    return false;
+  }
+}
+
+async function cloudPull(){
+  if(!hasCloud())return false;
+  try{
+    setSyncDot("amber");
+    const r=await fetch(CFG.sheetUrl+"?t="+Date.now(),{method:"GET",mode:"cors"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const text=await r.text();
+    const parsed=JSON.parse(text);
+    if(parsed&&Array.isArray(parsed.log)){
+      log=parsed.log;
+      if(parsed.monthly&&!isNaN(+parsed.monthly))monthly=+parsed.monthly;
+      document.getElementById("monthly-input").value=monthly;
+      saveLocal();
+      setSyncDot("green");
+      return true;
+    }
+    setSyncDot("amber");
+    return false;
+  }catch(e){
+    console.warn("cloudPull error",e);
+    setSyncDot("red");
+    return false;
+  }
+}
+
+async function persistAll(){
+  saveLocal();
+  if(hasCloud()){
+    const ok=await cloudPush();
+    showBanner(ok?"☁️ บันทึก + sync Google Sheets แล้ว":"💾 บันทึก local แล้ว (push ไม่สำเร็จ ลองซิงค์ใหม่)",ok?"ok":"warn");
+  } else {
+    showBanner("💾 บันทึก local แล้ว · ตั้งค่า Google Sheets เพื่อ sync อัตโนมัติ","info");
+  }
+}
+
+async function manualSync(){
+  if(!hasCloud()){showBanner("⚙️ กด ⚙️ เพื่อตั้งค่า Google Sheets ก่อนครับ","warn");return;}
+  showBanner("🔄 กำลัง pull ข้อมูลจาก Google Sheets...","info");
+  const ok=await cloudPull();
+  if(ok){showBanner("✅ ซิงค์สำเร็จ! ข้อมูลอัปเดตแล้ว","ok");render();}
+  else showBanner("❌ pull ไม่สำเร็จ ตรวจสอบ URL หรือ deploy ใหม่ครับ","err");
+}
+
+// ═══════════════ SETUP MODAL ═══════════════
+function showSetup(){
+  document.getElementById("setup-url").value=CFG.sheetUrl||"";
+  document.getElementById("setup-anth").value=CFG.anthropicKey||"";
+  document.getElementById("setup-modal").style.display="flex";
+}
+function skipSetup(){document.getElementById("setup-modal").style.display="none";}
+
+function copyScript(){
+  const code=document.getElementById("script-code").textContent;
+  navigator.clipboard.writeText(code).then(()=>showBanner("✅ Copy โค้ดแล้ว! ไปวางใน Apps Script ได้เลย","ok")).catch(()=>{
+    // fallback
+    const ta=document.createElement("textarea");
+    ta.value=code;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");document.body.removeChild(ta);
+    showBanner("✅ Copy โค้ดแล้ว!","ok");
+  });
+}
+
+function saveSetup(){
+  const url=(document.getElementById("setup-url").value||"").trim();
+  const anth=(document.getElementById("setup-anth").value||"").trim();
+  if(!url||!url.includes("script.google")){
+    showBanner("❌ URL ต้องเป็น Google Apps Script URL ครับ","err");return;
+  }
+  CFG.sheetUrl=url;
+  if(anth)CFG.anthropicKey=anth;
+  saveCfg();
+  document.getElementById("setup-modal").style.display="none";
+  showBanner("✅ บันทึกแล้ว! กำลัง pull ข้อมูลจาก Google Sheets...","ok");
+  cloudPull().then(ok=>{
+    if(ok){showBanner("✅ เชื่อมต่อสำเร็จ! ข้อมูลโหลดจาก Google Sheets แล้ว","ok");render();}
+    else{showBanner("⚠️ URL ถูกต้องแล้ว แต่ยังไม่มีข้อมูล — เริ่มบันทึกได้เลย","warn");render();}
+  });
+}
+
+// ═══════════════ HELPERS ═══════════════
+function calcPort(m,mo,ret){if(!m)return 0;const r=ret/100/12;return(mo/THB)*((Math.pow(1+r,m)-1)/r)*(1+r)*THB;}
+function fmt(n){if(typeof n!=="number"||isNaN(n))return"฿0";if(n>=1e6)return"฿"+(n/1e6).toFixed(2)+"M";return"฿"+Math.round(n).toLocaleString("th-TH");}
+function mk(m,y){return y+"-"+m;}
+function rowTotal(e){return PORT.reduce((s,p)=>s+((e.assets&&e.assets[p.ticker])||0),0);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function calcHoldings(){
+  const inv={};
+  log.forEach(m=>{if(!m.assets)return;Object.keys(m.assets).forEach(t=>{inv[t]=(inv[t]||0)+m.assets[t];});});
+  let tv=0;
+  const h=Object.keys(inv).map(t=>{
+    const ia=inv[t],price=LIVE[t]||0;
+    const cv=price>0?(ia/THB/price)*price*THB:ia;
+    tv+=cv;
+    return{ticker:t,investedAmt:ia,curValTHB:cv,pnlTHB:cv-ia,price,ret1y:RET1Y[t]||0};
+  });
+  h.forEach(x=>x.weight=tv>0?x.curValTHB/tv*100:0);
+  return{h,tv};
+}
+
+function buildCumData(){
+  const ca={};PORT.forEach(p=>{ca[p.ticker]=0;});let ct=0;
+  return log.map(e=>{
+    const label=MO[e.month]+" "+String(e.year).slice(2);
+    PORT.forEach(p=>{ca[p.ticker]=(ca[p.ticker]||0)+((e.assets&&e.assets[p.ticker])||0);});
+    ct+=rowTotal(e);
+    const row={label,cumTotal:ct};
+    PORT.forEach(p=>{row["cum_"+p.ticker]=ca[p.ticker];});
+    return row;
+  });
+}
+
+function buildLwc(){
+  let c=0;
+  return log.slice().reverse().map(e=>{c+=rowTotal(e);return Object.assign({},e,{monthTotal:rowTotal(e),cumTotal:c});});
+}
+
+// ═══════════════ BANNER ═══════════════
+function showBanner(msg,type){
+  const b=document.getElementById("banner");
+  b.textContent=msg;b.className="banner "+(type||"info");b.style.display="block";
+  clearTimeout(b._t);b._t=setTimeout(()=>b.style.display="none",4500);
+}
+
+// ═══════════════ CHARTS ═══════════════
+const GC="rgba(255,255,255,0.05)",TC="#64748b";
+const TT={backgroundColor:"#0f172a",borderColor:"#1e293b",borderWidth:1,titleColor:"#94a3b8",bodyColor:"#94a3b8",padding:8};
+function killCharts(){Object.keys(_ch).forEach(k=>{try{_ch[k].destroy();}catch(_){}});_ch={};}
+function mkChart(id,cfg){
+  const el=document.getElementById(id);if(!el)return;
+  if(_ch[id])try{_ch[id].destroy();}catch(_){}
+  try{_ch[id]=new Chart(el,cfg);}catch(e){console.warn(e);}
+}
+function xAx(){return{grid:{color:GC},ticks:{color:TC,font:{size:10}}};}
+function yAx(cb){return{grid:{color:GC},ticks:{color:TC,font:{size:10},callback:cb||(v=>v)}};}
+
+// ═══════════════ RENDER ═══════════════
+function render(){
+  killCharts();
+  const{h:holdings,tv:totalVal}=calcHoldings();
+  const ti=log.reduce((s,e)=>s+rowTotal(e),0);
+  const gain=totalVal-ti;
+  const mDiv=(totalVal*B_YIELD/100)/12;
+  const prog=Math.min(100,totalVal/T_PORT*100);
+  let mTgt=240;for(let m=1;m<=240;m++){if(calcPort(m,monthly,B_RET)>=T_PORT){mTgt=m;break;}}
+  const ytt=Math.floor(mTgt/12),rmt=mTgt%12;
+
+  document.getElementById("header-sub").textContent=
+    `Return ${B_RET.toFixed(1)}% · Yield ${B_YIELD.toFixed(1)}% · เป้า ฿${(T_PORT/1e6).toFixed(1)}M · ${hasCloud()?"☁️ Google Sheets ON":"💾 Local only"}`;
+  document.getElementById("prog-pct").textContent=prog.toFixed(2)+"%";
+  document.getElementById("prog-bar").style.width=prog+"%";
+
+  document.getElementById("kpi-strip").innerHTML=[
+    {l:"ลงทุนไปแล้ว",v:fmt(ti),c:"#94a3b8",s:log.length+" เดือน",sc:"#64748b"},
+    {l:"มูลค่าจริง",v:fmt(totalVal),c:"#3B82F6",s:(gain>=0?"+":"")+fmt(Math.abs(gain)),sc:gain>=0?"#10B981":"#EF4444"},
+    {l:"Dividend/เดือน",v:fmt(mDiv),c:mDiv>=T_THB?"#10B981":"#F59E0B",s:mDiv>=T_THB?"✓ ถึงเป้า":"ขาด "+fmt(T_THB-mDiv),sc:"#64748b"},
+    {l:"ถึงเป้าใน",v:`${ytt}ปี ${rmt}ด.`,c:"#8B5CF6",s:mTgt+" เดือน",sc:"#64748b"},
+  ].map(k=>`<div class="card"><div style="font-size:9px;color:#475569;letter-spacing:.05em;margin-bottom:4px">${k.l}</div><div class="mono" style="font-size:16px;font-weight:600;color:${k.c}">${k.v}</div><div style="font-size:11px;margin-top:3px;color:${k.sc}">${k.s}</div></div>`).join("");
+
+  document.getElementById("tab-bar").innerHTML=TABS.map((t,i)=>
+    `<button onclick="switchTab('${t}')" class="${tab===t?"active":""}">${TLABEL[i]}</button>`).join("");
+
+  const p=document.getElementById("panel");p.innerHTML="";p.className="fade-in";
+
+  // ── OVERVIEW ──────────────────────────────────────────────────
+  if(tab==="overview"){
+    p.innerHTML=`<div class="space-y">
+      <div class="card">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <div style="width:155px;height:155px;flex-shrink:0"><canvas id="pie-main"></canvas></div>
+          <div style="flex:1;min-width:180px">
+            ${PORT.map(e=>`<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">
+              <div style="width:7px;height:7px;border-radius:2px;background:${e.color};flex-shrink:0"></div>
+              <span class="mono" style="font-size:11px;color:${e.color};width:38px">${e.ticker}</span>
+              <div style="flex:1;height:3px;background:#1e293b;border-radius:2px"><div style="height:100%;width:${e.pct*3.2}%;background:${e.color};border-radius:2px"></div></div>
+              <span class="mono" style="font-size:11px;color:#64748b;width:28px;text-align:right">${e.pct}%</span>
+              <span style="font-size:10px;color:#334155;width:90px">${e.role}</span>
+            </div>`).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="grid-etf">
+        ${PORT.map(e=>{const h=holdings.find(x=>x.ticker===e.ticker);return`<div class="card" style="border-left:3px solid ${e.color}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+            <span class="mono" style="font-size:13px;font-weight:600;color:${e.color}">${e.ticker}</span>
+            <span style="font-size:10px;color:#475569">${e.role}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px;margin-bottom:6px">
+            <div><div style="color:#475569;margin-bottom:1px">ราคา</div><div class="mono" style="color:#94a3b8">$${LIVE[e.ticker]}</div></div>
+            <div><div style="color:#475569;margin-bottom:1px">1Y Ret.</div><div class="mono" style="color:#10B981">+${RET1Y[e.ticker]}%</div></div>
+            <div><div style="color:#475569;margin-bottom:1px">Yield</div><div class="mono" style="color:#8B5CF6">${e.yield}%</div></div>
+            <div><div style="color:#475569;margin-bottom:1px">จ่าย</div><div style="color:#475569">${e.freq}</div></div>
+          </div>
+          ${h?`<div style="border-top:1px solid #1e293b;padding-top:6px;font-size:11px;color:#334155">ลงทุน: <span class="mono" style="color:#3B82F6">${fmt(h.investedAmt)}</span><span style="margin-left:6px;color:${h.pnlTHB>=0?"#10B981":"#EF4444"}">${h.pnlTHB>=0?"+":""}${fmt(Math.abs(h.pnlTHB))}</span></div>`:""}
+        </div>`;}).join("")}
+      </div>
+    </div>`;
+    setTimeout(()=>{mkChart("pie-main",{type:"doughnut",data:{labels:PORT.map(e=>e.ticker),datasets:[{data:PORT.map(e=>e.pct),backgroundColor:PORT.map(e=>e.color),borderWidth:2,borderColor:"transparent",hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},cutout:"60%"}});},80);
+  }
+
+  // ── CUMULATIVE ────────────────────────────────────────────────
+  else if(tab==="cumulative"){
+    const cd=buildCumData();
+    const etfObj=PORT.find(pp=>pp.ticker===cumAsset);
+    const etfColor=etfObj?etfObj.color:"#3B82F6";
+    const cumTotals={};PORT.forEach(pp=>{cumTotals[pp.ticker]=log.reduce((s,e)=>s+((e.assets&&e.assets[pp.ticker])||0),0);});
+    const grandCum=Object.values(cumTotals).reduce((s,v)=>s+v,0);
+    const pieArr=PORT.filter(pp=>cumTotals[pp.ticker]>0);
+
+    p.innerHTML=`<div class="space-y">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div class="section-title" style="margin-bottom:0">ยอดลงทุนสะสมแยก Asset</div>
+          <select id="cum-sel" onchange="cumAsset=this.value;render()" class="inp mono" style="width:auto;padding:5px 8px;font-size:11px">
+            <option value="ALL"${cumAsset==="ALL"?" selected":""}>ทั้งหมด</option>
+            ${PORT.map(pp=>`<option value="${pp.ticker}"${cumAsset===pp.ticker?" selected":""}>${pp.ticker}</option>`).join("")}
+          </select>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+          <div style="width:150px;height:150px;flex-shrink:0"><canvas id="cum-pie"></canvas></div>
+          <div style="flex:1;min-width:180px">
+            ${pieArr.map(pp=>{const pct=grandCum>0?Math.round(cumTotals[pp.ticker]/grandCum*100):0;return`<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px">
+              <div style="width:7px;height:7px;border-radius:2px;background:${pp.color};flex-shrink:0"></div>
+              <span class="mono" style="font-size:11px;color:${pp.color};width:38px">${pp.ticker}</span>
+              <div style="flex:1;height:3px;background:#1e293b;border-radius:2px"><div style="height:100%;width:${pct*3.2}%;background:${pp.color};border-radius:2px"></div></div>
+              <span class="mono" style="font-size:11px;color:#64748b;width:28px;text-align:right">${pct}%</span>
+              <span class="mono" style="font-size:10px;color:#94a3b8;width:70px;text-align:right">${fmt(cumTotals[pp.ticker])}</span>
+            </div>`;}).join("")}
+            <div style="border-top:1px solid #1e293b;padding-top:7px;margin-top:5px">
+              <span class="mono" style="font-size:13px;color:#3B82F6;font-weight:600">รวม ${fmt(grandCum)}</span>
+            </div>
+          </div>
+        </div>
+        ${cd.length>0?`<div><div class="section-title">${cumAsset==="ALL"?"กราฟสะสมแยกตาม ETF":"กราฟสะสม "+cumAsset}</div><div style="height:190px"><canvas id="cum-area"></canvas></div></div>`:`<div style="text-align:center;color:#334155;padding:24px;font-size:13px">ยังไม่มีข้อมูล — ไปแท็บ บันทึก</div>`}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px">
+        ${PORT.map(pp=>{const h=holdings.find(x=>x.ticker===pp.ticker);return`<div class="card" style="border-left:3px solid ${pp.color}"><div class="mono" style="font-size:11px;color:${pp.color};margin-bottom:3px">${pp.ticker}</div><div class="mono" style="font-size:14px;font-weight:600;color:#e2e8f0">${fmt(cumTotals[pp.ticker])}</div>${h?`<div style="font-size:10px;margin-top:2px;color:${h.pnlTHB>=0?"#10B981":"#EF4444"}">${h.pnlTHB>=0?"+":""}${fmt(Math.abs(h.pnlTHB))} P&L</div>`:""}</div>`;}).join("")}
+      </div>
+      ${cd.length>0?`<div class="card"><div class="section-title">ยอดสะสมรายเดือน</div><div class="space-y">${cd.slice().reverse().map((row,i,arr)=>{const cv=cumAsset==="ALL"?row.cumTotal:(row["cum_"+cumAsset]||0);const prev=arr[i+1];const pc=prev?(cumAsset==="ALL"?prev.cumTotal:(prev["cum_"+cumAsset]||0)):0;return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0a1020;border-radius:7px"><span class="mono" style="font-size:11px;color:#64748b">${row.label}</span><div style="display:flex;gap:12px;font-size:11px"><span style="color:#334155">เดือนนี้: <span style="color:#94a3b8">${fmt(cv-pc)}</span></span><span class="mono" style="font-weight:600;color:${cumAsset==="ALL"?"#3B82F6":etfColor}">สะสม ${fmt(cv)}</span></div></div>`;}).join("")}</div></div>`:""}
+    </div>`;
+    setTimeout(()=>{
+      if(pieArr.length>0)mkChart("cum-pie",{type:"doughnut",data:{labels:pieArr.map(pp=>pp.ticker),datasets:[{data:pieArr.map(pp=>cumTotals[pp.ticker]),backgroundColor:pieArr.map(pp=>pp.color),borderWidth:2,borderColor:"transparent",hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},cutout:"60%"}});
+      if(cd.length>0){
+        if(cumAsset==="ALL")mkChart("cum-area",{type:"bar",data:{labels:cd.map(d=>d.label),datasets:PORT.map(pp=>({label:pp.ticker,data:cd.map(d=>d["cum_"+pp.ticker]||0),backgroundColor:pp.color+"80",borderColor:pp.color,borderWidth:1}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#94a3b8",font:{size:10}}},tooltip:TT},scales:{x:Object.assign(xAx(),{stacked:true}),y:Object.assign(yAx(v=>fmt(v)),{stacked:true})}}});
+        else mkChart("cum-area",{type:"line",data:{labels:cd.map(d=>d.label),datasets:[{label:cumAsset,data:cd.map(d=>d["cum_"+cumAsset]||0),borderColor:etfColor,backgroundColor:etfColor+"20",fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:etfColor}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},scales:{x:xAx(),y:yAx(v=>fmt(v))}}});
+      }
+    },80);
+  }
+
+  // ── ACTUAL ────────────────────────────────────────────────────
+  else if(tab==="actual"){
+    if(!log.length){p.innerHTML=`<div class="card" style="text-align:center;color:#334155;padding:32px;font-size:13px">ยังไม่มีข้อมูล — ไปแท็บ บันทึก</div>`;return;}
+    if(!selKey||!log.find(e=>e.key===selKey))selKey=log[log.length-1].key;
+    const sel=log.find(e=>e.key===selKey)||log[log.length-1];
+    const selTot=rowTotal(sel),selPct=Math.round(selTot/T_THB*100);
+    const lwc=buildLwc(),curCum=lwc.find(e=>e.key===selKey);
+    const donutE=PORT.map(pp=>({name:pp.ticker,value:(sel.assets&&sel.assets[pp.ticker])||0,color:pp.color})).filter(d=>d.value>0);
+    const sbLabels=log.map(e=>MO[e.month]+" "+String(e.year).slice(2));
+    const sbDs=PORT.map(pp=>({label:pp.ticker,data:log.map(e=>(e.assets&&e.assets[pp.ticker])||0),backgroundColor:pp.color+"cc",borderColor:pp.color,borderWidth:1,stack:"a"}));
+    const pctRows=log.map(e=>{const tot=rowTotal(e);const row={label:MO[e.month]+" "+String(e.year).slice(2),total:tot,pct:Math.round(tot/T_THB*100)};PORT.forEach(pp=>{row["p_"+pp.ticker]=Math.round(((e.assets&&e.assets[pp.ticker])||0)/T_THB*100);});return row;});
+
+    p.innerHTML=`<div class="space-y">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div class="section-title" style="margin-bottom:0">ยอดลงทุนจริงรายตัว</div>
+          <select id="sel-dd" onchange="selKey=this.value;render()" class="inp mono" style="width:auto;padding:5px 8px;font-size:11px;max-width:280px">
+            ${lwc.map(e=>`<option value="${e.key}"${selKey===e.key?" selected":""}>${MO[e.month]} ${e.year}  ·  ${fmt(e.monthTotal)}  (สะสม ${fmt(e.cumTotal)})</option>`).join("")}
+          </select>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+          <div style="position:relative;width:100px;height:100px;flex-shrink:0"><canvas id="donut-act"></canvas>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none">
+              <div class="mono" style="font-size:14px;font-weight:700;color:${selPct>=95?"#10B981":"#F59E0B"}">${selPct}%</div>
+            </div>
+          </div>
+          <div style="flex:1">
+            <div class="mono" style="font-size:20px;font-weight:600;color:#e2e8f0;margin-bottom:2px">${fmt(selTot)}</div>
+            <div style="font-size:11px;color:#475569;margin-bottom:2px">${MO[sel.month]} ${sel.year} · เป้า ฿${T_THB.toLocaleString("th-TH")}</div>
+            ${curCum?`<div class="mono" style="font-size:11px;color:#3B82F6;margin-bottom:4px">ยอดสะสม ${fmt(curCum.cumTotal)}</div>`:""}
+            <div style="font-size:11px;margin-bottom:8px;color:${selPct>=95?"#10B981":"#F59E0B"}">${selPct>=95?"✓ ครบแล้ว":"ขาด "+fmt(T_THB-selTot)}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,selPct)}%;background:${selPct>=95?"#10B981":"#F59E0B"}"></div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px">
+          ${PORT.map(pp=>{const val=(sel.assets&&sel.assets[pp.ticker])||0;const tgt=monthly*pp.pct/100;const pct2=Math.min(100,tgt>0?Math.round(val/tgt*100):0);const short=Math.max(0,tgt-val);return`<div style="background:#0a1020;border-radius:8px;padding:8px 10px;border-left:3px solid ${val>0?pp.color:"#1e293b"}"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span class="mono" style="font-size:11px;color:${val>0?pp.color:"#334155"}">${pp.ticker}</span><span style="font-size:10px;color:${pct2>=95?"#10B981":"#F59E0B"}">${pct2}%</span></div><div class="mono" style="font-size:13px;color:${val>0?"#e2e8f0":"#334155"};margin-bottom:2px">${val>0?fmt(val):"—"}</div><div style="font-size:9px;color:#334155;margin-bottom:2px">เป้า ${fmt(tgt)}</div><div style="font-size:9px;color:${short>0?"#EF4444":"#10B981"}">${short>0?"ขาด "+fmt(short):val>0?"✓":""}</div><div class="bar-sm"><div class="bar-sm-f" style="width:${pct2}%;background:${pct2>=95?pp.color:"#F59E0B"}"></div></div></div>`;}).join("")}
+        </div>
+      </div>
+      <div class="card"><div class="section-title">เงินลงทุนรายเดือน แยก ETF</div><div style="height:185px"><canvas id="sb-act"></canvas></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">${PORT.map(pp=>`<span style="font-size:11px;color:${pp.color}">■ ${pp.ticker}</span>`).join("")}</div></div>
+      <div class="card"><div class="section-title">% ของ ฿${T_THB.toLocaleString("th-TH")} แต่ละเดือน</div>${pctRows.map(row=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span class="mono" style="color:#64748b">${row.label}</span><span class="mono" style="color:${row.pct>=95?"#10B981":row.pct>=70?"#F59E0B":"#EF4444"}">${fmt(row.total)} · ${row.pct}%</span></div><div class="seg-bar">${PORT.map(pp=>{const w=row["p_"+pp.ticker]||0;return w>0?`<div class="seg-pc" title="${pp.ticker}: ${w}%" style="width:${w}%;background:${pp.color}">${w>=10?pp.ticker:""}</div>`:"";}).join("")}</div></div>`).join("")}</div>
+    </div>`;
+    setTimeout(()=>{
+      if(donutE.length>0)mkChart("donut-act",{type:"doughnut",data:{labels:donutE.map(d=>d.name),datasets:[{data:donutE.map(d=>d.value),backgroundColor:donutE.map(d=>d.color),borderWidth:2,borderColor:"transparent",hoverOffset:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},cutout:"60%"}});
+      if(sbLabels.length>0)mkChart("sb-act",{type:"bar",data:{labels:sbLabels,datasets:sbDs},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},scales:{x:Object.assign(xAx(),{stacked:true}),y:Object.assign(yAx(v=>"฿"+v.toLocaleString()),{stacked:true})}}});
+    },80);
+  }
+
+  // ── PROJECTION ────────────────────────────────────────────────
+  else if(tab==="projection"){
+    const gd=[];for(let i=0;i<=120;i+=6)gd.push({label:i%12===0?"ปี "+(i/12):"",portfolio:Math.round(calcPort(i,monthly,B_RET)),invested:Math.round(i*(monthly/THB)*THB),target:Math.round(T_PORT)});
+    let cumAcc=0;const ap=log.map(e=>{cumAcc+=rowTotal(e);return{label:MO[e.month]+" "+String(e.year).slice(2),actual:cumAcc};});
+    p.innerHTML=`<div class="space-y">
+      <div class="card"><div class="section-title">มูลค่าพอร์ต 10 ปี (ประมาณการ)</div><div style="height:220px"><canvas id="proj-ch"></canvas></div><div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:11px"><span style="color:#3B82F6">— พอร์ตประเมิน</span><span style="color:#475569">-- เงินลงทุน</span><span style="color:#10B981">— เป้าหมาย</span></div></div>
+      ${ap.length>0?`<div class="card"><div class="section-title">ยอดสะสมจริง (จากบันทึก)</div><div style="height:120px"><canvas id="actual-ch"></canvas></div><div style="font-size:11px;margin-top:5px;color:#F59E0B">■ สะสมจริง</div></div>`:""}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${[1,3,5,7,10].map(y=>{const v=calcPort(y*12,monthly,B_RET);const d=(v*B_YIELD/100)/12;return`<div class="card"><div style="font-size:11px;color:#475569;margin-bottom:5px">ปีที่ ${y}</div><div class="mono" style="font-size:14px;font-weight:600;color:#3B82F6;margin-bottom:3px">${fmt(v)}</div><div style="font-size:11px;color:#334155;margin-bottom:5px">Div ~${fmt(d)}/ด.</div><div class="bar-sm"><div class="bar-sm-f" style="width:${Math.min(100,v/T_PORT*100)}%;background:${v>=T_PORT?"#10B981":"#3B82F6"}"></div></div></div>`;}).join("")}</div>
+    </div>`;
+    setTimeout(()=>{
+      mkChart("proj-ch",{type:"line",data:{labels:gd.map(d=>d.label),datasets:[{label:"พอร์ต",data:gd.map(d=>d.portfolio),borderColor:"#3B82F6",borderWidth:2.5,pointRadius:0,tension:.4},{label:"ลงทุน",data:gd.map(d=>d.invested),borderColor:"#475569",borderWidth:1.5,pointRadius:0,borderDash:[4,4]},{label:"เป้า",data:gd.map(d=>d.target),borderColor:"#10B981",borderWidth:1,pointRadius:0,borderDash:[6,3]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},scales:{x:xAx(),y:yAx(v=>v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1000)+"K")}}});
+      if(ap.length>0)mkChart("actual-ch",{type:"line",data:{labels:ap.map(d=>d.label),datasets:[{label:"สะสมจริง",data:ap.map(d=>d.actual),borderColor:"#F59E0B",backgroundColor:"#F59E0B20",fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:"#F59E0B"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},scales:{x:xAx(),y:yAx(v=>fmt(v))}}});
+    },80);
+  }
+
+  // ── DIVIDEND ──────────────────────────────────────────────────
+  else if(tab==="dividend"){
+    const divData=PORT.map(e=>({ticker:e.ticker,est:Math.round((totalVal*(e.pct/100)*e.yield/100)/12),color:e.color,freq:e.freq,yield:e.yield}));
+    const totalEst=divData.reduce((s,d)=>s+d.est,0);
+    const totalActual=log.reduce((s,e)=>s+(e.dividends?Object.values(e.dividends).reduce((ss,v)=>ss+v,0):0),0);
+    const divLog=log.filter(e=>e.dividends&&Object.values(e.dividends).some(v=>v>0));
+    const calHtml=MO.map((m,i)=>{const payers=PORT.filter(e=>{if(e.freq==="รายเดือน")return true;if(e.freq==="รายไตรมาส")return[2,5,8,11].includes(i);if(e.freq==="รายปี")return i===11;return false;});const has=payers.length>0;return`<div style="background:${has?"#1e293b":"#0a1020"};border:1px solid ${has?"#334155":"#1e293b"};border-radius:8px;padding:5px;text-align:center"><div style="font-size:10px;color:${has?"#94a3b8":"#334155"};margin-bottom:3px">${m}</div><div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center">${payers.map(e=>`<span class="mono" style="font-size:7px;padding:1px 3px;border-radius:2px;background:${e.color}25;color:${e.color}">${e.ticker}</span>`).join("")}</div></div>`;}).join("");
+    p.innerHTML=`<div class="space-y">
+      <div class="card"><div class="section-title">Dividend ประมาณการ/เดือน</div><div style="height:200px"><canvas id="div-ch"></canvas></div>
+        <div style="margin-top:12px;padding:10px 14px;background:#0a1020;border-radius:8px;border-left:3px solid #10B981;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span style="font-size:12px;color:#475569">ประมาณการรวม</span>
+          <span class="mono" style="font-size:14px;color:${mDiv>=T_THB?"#10B981":"#F59E0B"}">฿${Math.round(mDiv).toLocaleString("th-TH")}/เดือน ${mDiv>=T_THB?"✓":""}</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div class="section-title" style="margin-bottom:0">ปันผลที่รับจริง (บันทึกแล้ว)</div>
+          ${totalActual>0?`<span class="mono" style="font-size:13px;color:#10B981;font-weight:600">รวม ${fmt(totalActual)}</span>`:""}
+        </div>
+        ${divLog.length===0?`<div style="text-align:center;color:#334155;padding:16px;font-size:12px">ยังไม่มีบันทึกปันผล<br/><span style="color:#475569">ใส่ได้ที่แท็บ บันทึก → ช่อง "ปันผลที่รับจริง"</span></div>`
+        :divLog.slice().reverse().map(e=>{const tot=Object.values(e.dividends).reduce((s,v)=>s+v,0);return`<div style="background:#0a1020;border-radius:8px;padding:8px 10px;margin-bottom:6px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span class="mono" style="font-size:11px;color:#64748b">${MO[e.month]} ${e.year}</span><span class="mono" style="font-size:12px;color:#10B981">รับ ${fmt(tot)}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${PORT.map(pp=>{const v=(e.dividends&&e.dividends[pp.ticker])||0;return v>0?`<span style="font-size:10px;padding:2px 7px;border-radius:12px;background:${pp.color}20;color:${pp.color}">${pp.ticker}: ${fmt(v)}</span>`:""}).join("")}</div></div>`;}).join("")}
+      </div>
+      <div class="card"><div class="section-title">ปฏิทิน Dividend</div><div class="grid6">${calHtml}</div></div>
+    </div>`;
+    setTimeout(()=>{mkChart("div-ch",{type:"bar",data:{labels:divData.map(d=>d.ticker),datasets:[{data:divData.map(d=>d.est),backgroundColor:divData.map(d=>d.color+"cc"),borderColor:divData.map(d=>d.color),borderWidth:1,borderRadius:5}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},scales:{x:yAx(v=>"฿"+v.toLocaleString()),য:{grid:{display:false},ticks:{color:"#94a3b8",font:{size:11,family:"JetBrains Mono,monospace"}}}}}});},80);
+  }
+
+  // ── AI ────────────────────────────────────────────────────────
+  else if(tab==="ai"){
+    const snapH=holdings.length>0?holdings.map(h=>{const pp=PORT.find(x=>x.ticker===h.ticker);return`<div style="background:#0a1020;border-radius:7px;padding:8px 10px"><div class="mono" style="font-size:11px;color:${pp?pp.color:"#94a3b8"};margin-bottom:2px">${h.ticker}</div><div class="mono" style="font-size:11px;color:#94a3b8">${fmt(h.curValTHB)}</div><div style="font-size:10px;margin-top:1px;color:${h.pnlTHB>=0?"#10B981":"#EF4444"}">${h.pnlTHB>=0?"+":""}${fmt(Math.abs(h.pnlTHB))}</div><div style="font-size:10px;color:#475569">1Y +${h.ret1y}%</div></div>`;}).join(""):`<div style="color:#334155;font-size:12px">ยังไม่มีข้อมูล</div>`;
+    const replies=aiHistory.filter(m=>m.role==="assistant").map(m=>`<div class="ai-reply"><div class="ai-reply-label">AI ANALYSIS</div><div class="ai-reply-text">${esc(m.content)}</div></div>`).join("");
+    p.innerHTML=`<div class="space-y">
+      <div class="card" style="border-left:3px solid #8B5CF640"><div class="section-title">PORTFOLIO SNAPSHOT</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px">${snapH}</div></div>
+      ${!CFG.anthropicKey?`<div class="card" style="border-left:3px solid #F59E0B"><div style="font-size:12px;color:#F59E0B;font-weight:500;margin-bottom:6px">⚠️ ต้องใส่ Anthropic API Key</div><div style="font-size:11px;color:#64748b;line-height:1.7;margin-bottom:10px">รับฟรีที่ <span style="color:#3B82F6">console.anthropic.com</span> → API Keys → Create Key<br/>แล้วกด ⚙️ ด้านบน → ใส่ในช่อง Anthropic API Key</div><div style="display:flex;gap:8px"><input id="anth-inp" type="password" placeholder="sk-ant-api03-..." class="inp mono" style="flex:1;font-size:12px"/><button onclick="saveAnthKey()" class="btn btn-blue" style="padding:7px 14px;font-size:12px;white-space:nowrap">บันทึก</button></div></div>`:""}
+      <div class="card">
+        <div style="font-size:11px;color:#475569;margin-bottom:7px">วิเคราะห์ Portfolio</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+          ${[["ภาพรวม","วิเคราะห์ภาพรวม Momentum Income Engine (QQQI/ISPY/SCHD/SPMO/SMH/AVUV): จุดแข็ง จุดอ่อน"],["ความเสี่ยง","ความเสี่ยงหลักและ correlation ระหว่าง ETF ทั้ง 6 ตัว"],["Rebalance","ดูจากน้ำหนักที่ลงทุนจริง ควร rebalance ส่วนไหนบ้าง?"],["Dividend เป้า","ต้องการ dividend ฿15,000/เดือน ยังขาดอีกเท่าไหร่?"]].map(([l,q])=>`<button onclick="sendAI('${esc(q)}',false)" class="btn pill-p">${l} ↗</button>`).join("")}
+        </div>
+        <div style="font-size:11px;color:#475569;margin-bottom:7px">Market Data (Web Search)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+          ${[["📊 QoQ","ดึงข้อมูล QoQ performance ของ QQQI ISPY SCHD SPMO SMH AVUV จาก Yahoo Finance"],["📈 YoY","ค้นหา YoY return ของ ETF ทั้ง 6 ตัว ปี 2026"],["🟢 Buy Signal","ค้นหา buy/sell signal ล่าสุดของ QQQI ISPY SCHD SPMO SMH AVUV"],["💰 Dividend","ค้นหา dividend yield ล่าสุดของ ETF ทั้ง 6 ตัว ปี 2026"],["⚠️ Risk","ข่าวความเสี่ยงล่าสุดที่อาจกระทบ SMH และ AVUV ปี 2026"]].map(([l,q])=>`<button onclick="sendAI('${esc(q)}',true)" class="btn pill-g">${l}</button>`).join("")}
+        </div>
+        <div id="ai-loading" style="display:none;flex-direction:row;gap:5px;align-items:center;padding:8px 0"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span style="font-size:11px;color:#475569;margin-left:4px">กำลังวิเคราะห์...</span></div>
+        <div id="ai-out" style="max-height:360px;overflow-y:auto">${replies}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:stretch">
+        <input id="ai-inp" placeholder='พิมพ์คำถาม...' style="flex:1;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;padding:9px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none" onkeydown="if(event.key==='Enter'&&!aiLoading)sendAI(null,false)"/>
+        <button onclick="sendAI(null,false)" class="btn btn-purple">ส่ง</button>
+        ${aiHistory.length?`<button onclick="aiHistory=[];render()" class="btn btn-ghost">ล้าง</button>`:""}
+      </div>
+    </div>`;
+  }
+
+  // ── LOG ───────────────────────────────────────────────────────
+  else if(tab==="log"){
+    const existE=log.find(e=>e.key===mk(addM,addY));
+    const totalAdd=PORT.reduce((s,pp)=>s+(Number(addAmt[pp.ticker])||0),0);
+    const addGridH=PORT.map(pp=>{
+      const sv=(existE&&existE.assets&&existE.assets[pp.ticker])||0;
+      const cur=Number(addAmt[pp.ticker])||0;
+      const dirty=addAmt[pp.ticker]!==undefined&&cur!==sv;
+      return`<div style="background:#0a1020;border-radius:8px;padding:9px 11px;border-left:3px solid ${pp.color}">
+        <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px"><span class="mono" style="color:${pp.color};font-weight:600">${pp.ticker}</span><span style="color:#334155">${pp.pct}%</span></div>
+        <input type="number" id="ainp-${pp.ticker}" value="${addAmt[pp.ticker]!==undefined?addAmt[pp.ticker]:""}" placeholder="${sv>0?sv:Math.round(monthly*pp.pct/100)}"
+          onchange="addAmt['${pp.ticker}']=this.value===''?undefined:Number(this.value);updateTotal()"
+          style="width:100%;background:#060d1f;border:1px solid ${dirty?"#F59E0B50":pp.color+"30"};border-radius:5px;color:${dirty?"#F59E0B":pp.color};padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:14px;outline:none"/>
+        <div style="display:flex;justify-content:space-between;margin-top:3px;font-size:9px">
+          <span style="color:#334155">แนะนำ ฿${Math.round(monthly*pp.pct/100).toLocaleString("th-TH")}</span>
+          ${sv>0?`<span style="color:#475569">เดิม ฿${sv.toLocaleString("th-TH")}</span>`:""}
+        </div>
+      </div>`;}).join("");
+
+    const divInputH=PORT.map(pp=>{
+      const sv=(existE&&existE.dividends&&existE.dividends[pp.ticker])||0;
+      return`<div style="background:#0a1020;border-radius:8px;padding:9px 11px;border-left:3px solid ${pp.color}40">
+        <div style="font-size:10px;margin-bottom:5px"><span class="mono" style="color:${pp.color}">${pp.ticker}</span> <span style="color:#334155">yield ${pp.yield}%</span></div>
+        <input type="number" id="divInp-${pp.ticker}" value="${sv||""}" placeholder="0"
+          style="width:100%;background:#060d1f;border:1px solid ${pp.color}25;border-radius:5px;color:${pp.color};padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:13px;outline:none"/>
+        ${sv>0?`<div style="font-size:9px;color:#10B981;margin-top:3px">บันทึกแล้ว ${fmt(sv)}</div>`:""}
+      </div>`;}).join("");
+
+    const histH=log.slice().reverse().map(e=>{
+      const tot=rowTotal(e);
+      const divTot=e.dividends?Object.values(e.dividends).reduce((s,v)=>s+v,0):0;
+      return`<div style="background:#0a1020;border-radius:10px;padding:11px;margin-bottom:7px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="mono" style="font-size:12px;color:#64748b">${MO[e.month]} ${e.year}</span>
+            <button onclick="loadEntry('${e.key}')" class="btn-tiny btn">✏️ แก้ไข</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${divTot>0?`<span class="mono" style="font-size:11px;color:#10B981">🍀 ${fmt(divTot)}</span>`:""}
+            <span class="mono" style="font-size:12px;color:#3B82F6">฿${tot.toLocaleString("th-TH")}</span>
+            <button onclick="delEntry('${e.key}')" class="btn-tiny btn" style="color:#EF4444">ลบ</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:5px">
+          ${PORT.map(pp=>{const val=(e.assets&&e.assets[pp.ticker])||0;return`<div style="background:${val?"#060d1f":"#0a1020"};border-radius:6px;padding:6px 8px;border:1px solid ${val?pp.color+"30":"#1e293b"};position:relative"><div class="mono" style="font-size:9px;color:${val?pp.color:"#334155"};margin-bottom:1px">${pp.ticker}</div><div class="mono" style="font-size:11px;color:${val?"#e2e8f0":"#334155"}">${val?"฿"+val.toLocaleString("th-TH"):"—"}</div>${val?`<button onclick="delAsset('${e.key}','${pp.ticker}')" style="position:absolute;top:2px;right:3px;background:transparent;border:none;color:#475569;font-size:10px;cursor:pointer">×</button>`:""}</div>`;}).join("")}
+        </div>
+      </div>`;}).join("");
+
+    p.innerHTML=`<div class="space-y">
+      <div class="card" style="border-left:3px solid ${hasCloud()?"#10B981":"#F59E0B"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div><div style="font-size:12px;font-weight:500;color:#94a3b8;margin-bottom:3px">${hasCloud()?"☁️ Google Sheets Sync เปิดอยู่":"⚠️ ยังไม่ได้ตั้งค่า Cloud"}</div><div style="font-size:11px;color:#475569">${hasCloud()?"บันทึกแล้ว sync อัตโนมัติ · กด 🔄 เพื่อดึงข้อมูลล่าสุดบน device อื่น":"กด ⚙️ → ตั้งค่า Google Sheets เพื่อ sync ทุก device"}</div></div>
+          <div style="display:flex;gap:6px">${hasCloud()?`<button onclick="manualSync()" class="btn btn-blue" style="padding:7px 14px;font-size:12px">🔄 ดึงข้อมูล</button>`:""}
+          <button onclick="showSetup()" class="btn btn-ghost" style="border-radius:7px;padding:7px 14px;font-size:12px">⚙️ ตั้งค่า</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">บันทึก / แก้ไขการลงทุน</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+          <select id="add-m" onchange="addM=Number(this.value);updateAddForm()" class="inp" style="width:auto;padding:6px 10px;font-size:12px">${MO.map((m,i)=>`<option value="${i}"${addM===i?" selected":""}>${m}</option>`).join("")}</select>
+          <input id="add-y" type="number" value="${addY}" onchange="addY=Number(this.value);updateAddForm()" class="inp" style="width:72px;font-size:12px"/>
+          ${existE?`<span class="badge" style="background:#F59E0B18;color:#F59E0B">✏️ แก้ไขข้อมูลเดิม</span>`:`<span class="badge" style="background:#10B98118;color:#10B981">+ เดือนใหม่</span>`}
+          <span style="font-size:11px;color:#475569;margin-left:auto">รวม: <span class="mono" style="color:#3B82F6" id="add-total">฿${totalAdd.toLocaleString("th-TH")}</span></span>
+        </div>
+        <div class="grid-add" style="margin:10px 0">${addGridH}</div>
+        <div style="padding:10px;background:#0a102080;border-radius:8px;border:1px solid #1e293b">
+          <div style="font-size:11px;color:#10B981;margin-bottom:8px">🍀 ปันผลที่รับจริงเดือนนี้ (ไม่บังคับ)</div>
+          <div class="grid-add">${divInputH}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+          <button onclick="handleSave()" class="btn btn-blue" style="flex:1">บันทึกเดือน ${MO[addM]} ${addY} ${hasCloud()?"+ ☁️":""}</button>
+          <span id="saved-msg" style="font-size:11px;color:#10B981;font-family:'JetBrains Mono',monospace;display:none"></span>
+        </div>
+      </div>
+      ${log.length>0?`<div class="card"><div class="section-title">ประวัติ (🍀 = ปันผลที่รับ)</div>${histH}<div style="background:#0f172a;border-radius:10px;padding:11px;border:1px solid #1e293b"><div class="section-title">รวมทั้งหมด</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:5px;margin-bottom:8px">${PORT.map(pp=>{const t=log.reduce((s,e)=>s+((e.assets&&e.assets[pp.ticker])||0),0);return`<div style="background:#0a1020;border-radius:6px;padding:6px 8px;border:1px solid ${pp.color}20"><div class="mono" style="font-size:9px;color:${pp.color};margin-bottom:1px">${pp.ticker}</div><div class="mono" style="font-size:11px;color:#e2e8f0">฿${t.toLocaleString("th-TH")}</div></div>`;}).join("")}</div><div class="mono" style="font-size:12px;color:#3B82F6;border-top:1px solid #1e293b;padding-top:7px">รวมทุก ETF: ฿${ti.toLocaleString("th-TH")}</div></div></div>`:""}
+    </div>`;
+  }
+}
+
+// ═══════════════ HANDLERS ═══════════════
+function handleSave(){
+  const assets={};PORT.forEach(pp=>{const v=Number(addAmt[pp.ticker]||0);if(v>0)assets[pp.ticker]=v;});
+  const dividends={};PORT.forEach(pp=>{const v=Number(document.getElementById("divInp-"+pp.ticker)?.value||0);if(v>0)dividends[pp.ticker]=v;});
+  const total=Object.values(assets).reduce((s,v)=>s+v,0);
+  if(!total){showBanner("❌ กรุณากรอกยอดอย่างน้อย 1 ETF","err");return;}
+  const key=mk(addM,addY);
+  const entry={month:addM,year:addY,assets,amount:total,key};
+  if(Object.keys(dividends).length>0)entry.dividends=dividends;
+  const idx=log.findIndex(e=>e.key===key);
+  if(idx>=0)log[idx]=entry;else log=[...log,entry].sort((a,b)=>a.year!==b.year?a.year-b.year:a.month-b.month);
+  persistAll().then(()=>render());
+}
+function updateTotal(){const t=PORT.reduce((s,pp)=>s+(Number(addAmt[pp.ticker])||0),0);const el=document.getElementById("add-total");if(el)el.textContent="฿"+t.toLocaleString("th-TH");}
+function updateAddForm(){const e=log.find(e=>e.key===mk(addM,addY));addAmt=e?Object.assign({},e.assets):{};render();}
+function loadEntry(key){const e=log.find(x=>x.key===key);if(!e)return;addM=e.month;addY=e.year;addAmt=Object.assign({},e.assets);window.scrollTo({top:0,behavior:"smooth"});render();}
+function delEntry(key){log=log.filter(e=>e.key!==key);if(selKey===key)selKey=log.length>0?log[log.length-1].key:"";persistAll().then(()=>render());}
+function delAsset(key,ticker){log=log.map(e=>{if(e.key!==key)return e;const a=Object.assign({},e.assets);delete a[ticker];const t=PORT.reduce((s,pp)=>s+(a[pp.ticker]||0),0);return t===0?null:Object.assign({},e,{assets:a,amount:t});}).filter(Boolean);persistAll().then(()=>render());}
+function saveAnthKey(){const v=(document.getElementById("anth-inp")?.value||"").trim();if(!v.startsWith("sk-")){showBanner("❌ API Key ต้องขึ้นต้นด้วย sk-ant-...","err");return;}CFG.anthropicKey=v;saveCfg();showBanner("✅ บันทึก Anthropic API Key แล้ว","ok");render();}
+function switchTab(t){tab=t;render();}
+
+// ═══════════════ AI ═══════════════
+function buildCtx(){
+  const{h:holdings,tv:totalVal}=calcHoldings();
+  const ti=log.reduce((s,e)=>s+rowTotal(e),0);const gain=totalVal-ti;const mDiv=(totalVal*B_YIELD/100)/12;
+  return`Momentum Income Engine:\n${holdings.map(h=>`${h.ticker}: ลงทุน ${fmt(h.investedAmt)}, มูลค่า ${fmt(h.curValTHB)}, P&L ${h.pnlTHB>=0?"+":""}${fmt(Math.abs(h.pnlTHB))}, 1Y +${h.ret1y}%`).join("\n")}\nรวม: ${fmt(ti)}, มูลค่า: ${fmt(totalVal)}, กำไร: ${gain>=0?"+":""}${fmt(Math.abs(gain))}\nDividend/เดือน: ${fmt(mDiv)}, งบ: ${fmt(monthly)}, เป้า ฿${(T_PORT/1e6).toFixed(1)}M`;
+}
+
+async function sendAI(q,useWeb){
+  if(aiLoading)return;
+  if(!CFG.anthropicKey){showBanner("❌ ใส่ Anthropic API Key ก่อนครับ — ดูในแท็บ AI","err");return;}
+  const inp=document.getElementById("ai-inp");
+  const question=q||(inp?inp.value.trim():"");
+  if(!question)return;
+  if(inp)inp.value="";
+  aiLoading=true;
+  const ld=document.getElementById("ai-loading");if(ld)ld.style.display="flex";
+  const newH=[...aiHistory,{role:"user",content:buildCtx()+"\n\nคำถาม: "+question}];
+  aiHistory=newH;
+  try{
+    const body={model:"claude-sonnet-4-20250514",max_tokens:1500,
+      system:useWeb?"คุณเป็น AI ผู้เชี่ยวชาญด้าน ETF วิเคราะห์เป็นภาษาไทย กระชับ มีตัวเลขสนับสนุน ใช้ web search ดึงข้อมูล QoQ YoY buy signal จริง"
+                   :"คุณเป็น AI ผู้เชี่ยวชาญด้าน ETF วิเคราะห์เป็นภาษาไทย กระชับ มีตัวเลขสนับสนุน",
+      messages:newH};
+    if(useWeb)body.tools=[{type:"web_search_20250305",name:"web_search"}];
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":CFG.anthropicKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify(body)});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||"API Error");
+    const reply=(data.content||[]).map(c=>c.text||"").join("")||"ไม่สามารถรับคำตอบได้";
+    aiHistory=[...newH,{role:"assistant",content:reply}];
+  }catch(e){aiHistory=[...newH,{role:"assistant",content:"❌ Error: "+e.message}];}
+  aiLoading=false;
+  const ld2=document.getElementById("ai-loading");if(ld2)ld2.style.display="none";
+  const out=document.getElementById("ai-out");
+  if(out){out.innerHTML=aiHistory.filter(m=>m.role==="assistant").map(m=>`<div class="ai-reply"><div class="ai-reply-label">AI ANALYSIS</div><div class="ai-reply-text">${esc(m.content)}</div></div>`).join("");out.scrollTop=out.scrollHeight;}
+}
+
+// ═══════════════ INIT ═══════════════
+document.addEventListener("DOMContentLoaded",function(){
+  loadCfg();loadLocal();
+  document.getElementById("monthly-input").addEventListener("change",function(){monthly=Number(this.value)||15000;lsSet(MO_KEY,String(monthly));render();});
+  setInterval(()=>{if(log.length>0)saveLocal();},90000);
+  if(hasCloud()){
+    setSyncDot("amber");
+    cloudPull().then(ok=>{
+      if(ok){showBanner("☁️ โหลดข้อมูลจาก Google Sheets สำเร็จ","ok");render();}
+      else render();
+    });
+  } else {
+    if(log.length===0)setTimeout(()=>showSetup(),600);
+    render();
+  }
+});
+</script>
+</body>
+</html>
